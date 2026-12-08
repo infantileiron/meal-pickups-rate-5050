@@ -1,0 +1,12 @@
+{
+  "batch_id": "RETRO-BACKFILL-DEMO",
+  "declared_count": 4,
+  "complete": true,
+  "note": "复盘补录样例：旧曝光仍按补录当时的班次与品类口径",
+  "records": [
+    {"id": "RB-0001", "shift": "老班", "category": "酥点", "on_time": true, "occurred_at": "2026-12-07T15:30"},
+    {"id": "RB-0002", "shift": "老班", "category": "面包", "on_time": false, "occurred_at": "2026-12-07T16:00"},
+    {"id": "RB-0003", "shift": "新班", "category": "酥点", "on_time": 0, "occurred_at": "2026-12-08T15:30"},
+    {"id": "RB-0004", "shift": "新班", "category": "面包", "on_time": 1, "occurred_at": "2026-12-08T16:00"}
+  ]
+}

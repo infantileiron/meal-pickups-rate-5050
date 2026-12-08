@@ -19,6 +19,17 @@
 | POST | /v1/operate | command、payload、expected_generation |
 | GET | /v1/audit | after |
 | GET | /v1/measurements | generation |
+| GET | /v1/retro/current | 复盘当前发布版本与已标出的品类构成 |
+| GET | /v1/retro/bench | iterations，读取 p95 延迟与峰值内存 |
+| POST | /v1/retro/analyze | composition（预置名或品类权重）、可选 version、volume |
+| POST | /v1/retro/select | 标出所选品类构成并计算两版率、差额与酥点留货量 |
+| POST | /v1/retro/backfill | batch_id、records、可选 declared_count/complete |
+| POST | /v1/retro/seal | 封存分块补录批次 |
+| POST | /v1/retro/publish | expected_version CAS、reason |
+
+复盘接口的 `/v1/retrospective/*` 与 `/v1/composition/*` 为别名。复盘读取任意
+角色可访问；补录、封存、选择构成需 editor；发布需 publisher。详见
+[复盘与品类构成](retro.md)。
 
 变更请求需指定 Idempotency-Key。同账号使用相同键重放内容会读回原结果。换内容须换键。
 输入错误、未授权、版本冲突分别返回 400、401/403、409。错误响应带 error 和 message。

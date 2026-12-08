@@ -115,6 +115,36 @@
         "tests/test_domain.py::PickupTests.test_transfer_requires_matching_category_and_free_capacity",
         "tests/test_domain.py::PickupTests.test_bad_limit_and_unknown_shop_fail"
       ]
+    },
+    {
+      "name": "复盘构成标准化与曝光版本",
+      "paths": [
+        "app/retro.py",
+        "app/service.py",
+        "app/cli.py",
+        "app/cli_args.py",
+        "app/protocol.py",
+        "app/schema.py",
+        "docs/retro.md"
+      ],
+      "tests": [
+        "tests/test_retro.py::RetroScenarioTests.test_canonical_dataset_reproduces_the_paradox_exactly",
+        "tests/test_retro.py::RetroScenarioTests.test_common_composition_equalizes_two_shifts_and_marks_selection",
+        "tests/test_retro.py::RetroScenarioTests.test_preset_and_chinese_weight_compositions",
+        "tests/test_retro.py::RetroScenarioTests.test_old_version_keeps_original_categories_and_counts",
+        "tests/test_retro.py::RetroScenarioTests.test_backfill_retry_is_counted_once",
+        "tests/test_retro.py::RetroScenarioTests.test_conflicting_batch_and_invalid_record_roll_back",
+        "tests/test_retro.py::RetroScenarioTests.test_publish_uses_only_sealed_batches",
+        "tests/test_retro.py::RetroScenarioTests.test_stale_cas_and_failed_publish_keep_old_version",
+        "tests/test_retro.py::RetroScenarioTests.test_publication_checksum_detects_storage_divergence",
+        "tests/test_retro.py::RetroScenarioTests.test_concurrent_identical_retries_share_one_audit_event",
+        "tests/test_retro.py::RetroScenarioTests.test_concurrent_publish_cas_only_one_wins",
+        "tests/test_retro.py::RetroScenarioTests.test_concurrent_backfill_and_publish_keep_complete_totals",
+        "tests/test_retro.py::RetroScenarioTests.test_retro_actions_work_through_generic_edit_dispatch",
+        "tests/test_retro.py::RetroScenarioTests.test_in_process_read_latency_and_memory_limits",
+        "tests/test_retro.py::RetroHttpTests.test_retro_http_reads_validation_and_role_gates",
+        "tests/test_retro.py::RetroCliTests.test_cli_seed_analyze_bench_and_json_errors"
+      ]
     }
   ],
   "pitfalls": [

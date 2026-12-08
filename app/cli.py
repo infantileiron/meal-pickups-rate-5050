@@ -8,6 +8,7 @@ from app.cli_args import parser
 from app.errors import BusinessError, PayloadTooLarge
 from app.http_api import create_server
 from app.jsoncodec import MAX_BODY, dump, load, object_value
+from app import retro
 from app.service import CatalogService
 
 
@@ -32,6 +33,7 @@ def command_handler(args, service, actor):
         tokens = from_environment()
         if args.seed:
             service.seed()
+            service.retro_seed(actor)
         previous_handler = signal.signal(signal.SIGTERM, stop_server)
         with create_server((args.host, args.port), service, tokens) as server:
             print(dump({"status": "listening", "port": server.server_port}), flush=True)
@@ -51,6 +53,23 @@ def command_handler(args, service, actor):
         return {"events": service.events(actor, args.after)}
     if command == "measurements":
         return service.measurements(actor, args.generation)
+    if command == "retro-seed":
+        volume = args.volume if args.volume is not None else retro.CANONICAL_VOLUME
+        return service.retro_seed(actor, args.composition, volume)
+    if command == "retro-current":
+        return service.retro_current(actor)
+    if command == "retro-bench":
+        return service.retro_bench(actor, args.iterations)
+    if command == "retro-analyze":
+        return service.retro_analyze(actor, input_file(args.input))
+    if command == "retro-backfill":
+        return service.retro_backfill(actor, input_file(args.input), args.key)
+    if command == "retro-seal":
+        return service.retro_seal(actor, input_file(args.input), args.key)
+    if command == "retro-publish":
+        return service.retro_publish(actor, input_file(args.input), args.key)
+    if command == "retro-select":
+        return service.retro_select(actor, input_file(args.input), args.key)
     body = input_file(args.input)
     if command == "search":
         return service.search(actor, body, args.observe)

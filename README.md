@@ -18,6 +18,26 @@ python3 -m unittest
 
 正常样例首条结果为 `MP-01`。异常样例命令报告结构化输入错误。
 
+## 复盘：45% 到 85% 与同一套品类构成
+
+`python3 -m app retro-seed` 播种恰好 6 万次确定性曝光：老班九成在酥点、
+新班九成在面包，两班品类到点率同为酥点 40%、面包 90%，总率分别为 45% 与
+85%（辛普森悖论，差额全部来自品类构成）。
+
+```sh
+python3 -m app retro-seed                      # 播种、发布 v1、标出 balanced 构成
+python3 -m app retro-current                   # 当前版本与已标出构成
+python3 -m app retro-analyze examples/retro-composition.json
+echo '{"composition":{"酥点":0.8,"面包":0.2},"volume":10000}' | python3 -m app retro-analyze -
+python3 -m app retro-select examples/retro-composition.json --key select-balanced
+python3 -m app retro-bench --iterations 200    # p95 读取 ≤300ms、峰值内存 ≤256MB 的自测
+```
+
+分析对两个班次套用**同一套**品类构成做直接标准化，返回两版到点率、差额、
+构成/品类内分解，以及按 `volume × 酥点占比` 取整的酥点留货量。旧曝光固化
+补录当时的班次与品类，版本快照不可变；补录按完整批次入版、重试不重复计数、
+发布 CAS 失败保留旧版结果。字段与并发语义见 [docs/retro.md](docs/retro.md)。
+
 ## 业务流程
 
 - 15:30 读取合作门店口径，确认日末面包按批次领用。

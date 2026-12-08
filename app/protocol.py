@@ -43,6 +43,17 @@ def query_integer(query, field, default=None, optional=False):
     return int(raw)
 
 
+RETRO_PREFIXES = ("/v1/retro/", "/v1/retrospective/", "/v1/composition/")
+
+
+def retro_route(path):
+    """Normalize the retro namespace and return its action, or None."""
+    for prefix in RETRO_PREFIXES:
+        if path.startswith(prefix):
+            return path[len(prefix):]
+    return None
+
+
 def dispatch_get(service, actor, path, query):
     if path == "/v1/profile":
         return service.profile()
@@ -55,7 +66,26 @@ def dispatch_get(service, actor, path, query):
         return {"events": service.events(actor, query_integer(query, "after", 0))}
     if path == "/v1/measurements":
         return service.measurements(actor, query_integer(query, "generation"))
+    retro_action = retro_route(path)
+    if retro_action == "current":
+        return service.retro_current(actor)
+    if retro_action == "bench":
+        return service.retro_bench(actor, query_integer(query, "iterations", 200))
+    if path == "/v1/retro-current":
+        return service.retro_current(actor)
     raise Missing("No such endpoint")
+
+
+FLAT_RETRO_COMMANDS = {
+    "/v1/retro-backfill": "retro_backfill",
+    "/v1/retro_backfill": "retro_backfill",
+    "/v1/retro-seal": "retro_seal",
+    "/v1/retro_seal": "retro_seal",
+    "/v1/retro-select": "retro_select",
+    "/v1/retro_select": "retro_select",
+    "/v1/retro-publish": "retro_publish",
+    "/v1/retro_publish": "retro_publish",
+}
 
 
 def dispatch_post(service, actor, path, payload, key):
@@ -65,6 +95,22 @@ def dispatch_post(service, actor, path, payload, key):
         return service.preview(actor, payload)
     if path == "/v1/feedback":
         return service.add_feedback(actor, payload)
+    if path == "/v1/retro-analyze":
+        return service.retro_analyze(actor, payload)
+    flat_retro = FLAT_RETRO_COMMANDS.get(path)
+    if flat_retro is not None:
+        return service.edit(actor, flat_retro, payload, key)
+    retro_action = retro_route(path)
+    if retro_action == "analyze":
+        return service.retro_analyze(actor, payload)
+    if retro_action == "backfill":
+        return service.retro_backfill(actor, payload, key)
+    if retro_action == "seal":
+        return service.retro_seal(actor, payload, key)
+    if retro_action == "publish":
+        return service.retro_publish(actor, payload, key)
+    if retro_action == "select":
+        return service.retro_select(actor, payload, key)
     commands = {"ingest", "stage", "publish", "rollback", "operate"}
     prefix = "/v1/"
     if path.startswith(prefix) and path[len(prefix):] in commands:

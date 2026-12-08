@@ -36,6 +36,22 @@ def parser():
     changes.add_argument("--limit", type=int, default=25)
     events = commands.add_parser("audit", help="Read the mutation trail")
     events.add_argument("--after", type=int, default=0)
+    retro_seed = commands.add_parser("retro-seed",
+                                     help="Seed the canonical 60k exposure retrospective and mark a composition")
+    retro_seed.add_argument("--composition", default="balanced",
+                            help="Preset composition: old_mix, new_mix or balanced")
+    retro_seed.add_argument("--volume", type=int, default=None,
+                            help="Planned tomorrow exposure volume for pastry retention")
+    commands.add_parser("retro-current", help="Read the published retro version and marked composition")
+    retro_bench = commands.add_parser("retro-bench", help="Measure retro read p95 latency and peak memory")
+    retro_bench.add_argument("--iterations", type=int, default=200)
+    retro_analyze = commands.add_parser("retro-analyze",
+                                       help="Compare both shifts under one common composition from JSON")
+    retro_analyze.add_argument("input")
+    for name in ("retro-backfill", "retro-seal", "retro-publish", "retro-select"):
+        retro_edit = commands.add_parser(name, help="Versioned retro change from JSON")
+        retro_edit.add_argument("input")
+        retro_edit.add_argument("--key", required=True, help="Retry key, unique per actor")
     serve = commands.add_parser("serve", help="Start the standard-library HTTP service")
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", default=8000, type=int)
